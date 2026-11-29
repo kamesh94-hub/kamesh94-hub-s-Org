@@ -886,7 +886,7 @@ app.post('/api/agent/chat', async (req: Request, res: Response) => {
 
 // Tool direct endpoint
 app.post('/api/agent/tools/:toolName', async (req: Request, res: Response) => {
-  const { toolName } = req.params;
+  const toolName = String(req.params.toolName);
   const { args } = req.body;
   try {
     const isWriteTool = toolName === 'createEventRequest' || toolName === 'submitForApproval';
@@ -1596,7 +1596,7 @@ app.get('/api/registration/roster/:eventId', async (req: Request, res: Response)
     return;
   }
 
-  const { eventId } = req.params;
+  const eventId = String(req.params.eventId);
   const userRole = verifiedAuth?.role || (req.query.role as string);
   const format = (req.query.format as string) || 'json';
 
