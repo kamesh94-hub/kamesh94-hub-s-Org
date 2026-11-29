@@ -1,0 +1,6 @@
+{
+  "name": "CampusFlow AI",
+  "description": "College Automated Event Management System with smart scheduling, venue booking, approvals, and AI planning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,330 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered university user profile with role-based access control.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "name": { "type": "string", "description": "Full legal name" },
+        "email": { "type": "string", "description": "Institutional email address" },
+        "role": { "type": "string", "enum": ["student", "faculty", "admin"], "description": "RBAC user role" },
+        "department": { "type": "string", "description": "Academic department or school" },
+        "studentId": { "type": "string", "description": "Roll number or PRN (for students)" },
+        "designation": { "type": "string", "description": "Faculty designation or staff title" },
+        "phone": { "type": "string", "description": "Contact number" },
+        "createdAt": { "type": "string", "description": "Creation timestamp" }
+      },
+      "required": ["uid", "name", "email", "role", "department"]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "Campus event proposal and schedule requisition.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique event identifier" },
+        "title": { "type": "string", "description": "Event title" },
+        "department": { "type": "string", "description": "Academic department or committee" },
+        "category": { "type": "string", "description": "Event category" },
+        "description": { "type": "string", "description": "Event summary and agenda" },
+        "date": { "type": "string", "description": "Event date (YYYY-MM-DD)" },
+        "startTime": { "type": "string", "description": "Start time (HH:MM)" },
+        "endTime": { "type": "string", "description": "End time (HH:MM)" },
+        "venueId": { "type": "string", "description": "Target venue identifier" },
+        "venueName": { "type": "string", "description": "Venue name" },
+        "expectedAttendance": { "type": "number", "description": "Expected student attendees" },
+        "maxCapacity": { "type": "number", "description": "Maximum hall capacity" },
+        "registeredCount": { "type": "number", "description": "Count of registered students" },
+        "coordinatorId": { "type": "string", "description": "Coordinator UID or identifier" },
+        "facultyCoordinator": { "type": "string", "description": "Faculty coordinator name" },
+        "facultyEmail": { "type": "string", "description": "Faculty coordinator email" },
+        "organizer": { "type": "string", "description": "Organizing student body or club" },
+        "status": { "type": "string", "enum": ["pending", "in_review", "approved", "rejected", "completed", "cancelled"], "description": "Event lifecycle status" },
+        "budget": { "type": "number", "description": "Estimated budget" },
+        "equipment": { "type": "array", "description": "Requested audio-visual and power equipment" },
+        "bannerUrl": { "type": "string", "description": "Cover banner image URL" },
+        "rejectionReason": { "type": "string", "description": "Reason for denial if rejected" },
+        "createdAt": { "type": "string", "description": "Creation timestamp" },
+        "createdBy": { "type": "string", "description": "Author UID" }
+      },
+      "required": ["title", "department", "category", "date", "startTime", "endTime", "venueId", "status"]
+    },
+    "Venue": {
+      "title": "Venue",
+      "description": "Campus auditorium, seminar hall, or arena venue record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Venue identifier" },
+        "name": { "type": "string", "description": "Venue display name" },
+        "building": { "type": "string", "description": "Campus building location" },
+        "venueType": { "type": "string", "description": "Venue classification" },
+        "capacity": { "type": "number", "description": "Seating capacity" },
+        "equipment": { "type": "array", "description": "Installed facilities" },
+        "availabilityStatus": { "type": "string", "enum": ["available", "reserved", "maintenance"], "description": "Current availability status" },
+        "image": { "type": "string", "description": "Photo URL" },
+        "incharge": { "type": "string", "description": "Facility manager name" },
+        "contactNumber": { "type": "string", "description": "Contact extension" }
+      },
+      "required": ["name", "capacity", "availabilityStatus"]
+    },
+    "Registration": {
+      "title": "Registration",
+      "description": "Student event registration and digital pass ticket.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Registration ID" },
+        "eventId": { "type": "string", "description": "Associated event ID" },
+        "eventTitle": { "type": "string", "description": "Title of the event" },
+        "eventDate": { "type": "string", "description": "Date of the event" },
+        "venueName": { "type": "string", "description": "Venue name" },
+        "studentId": { "type": "string", "description": "Student Roll number / PRN" },
+        "studentUid": { "type": "string", "description": "Student Firebase Auth UID" },
+        "studentName": { "type": "string", "description": "Student full name" },
+        "studentEmail": { "type": "string", "description": "Student institutional email" },
+        "department": { "type": "string", "description": "Student department" },
+        "registeredAt": { "type": "string", "description": "Registration timestamp" },
+        "qrCodeValue": { "type": "string", "description": "Cryptographic QR pass token" },
+        "attendanceStatus": { "type": "string", "enum": ["pending", "checked_in"], "description": "Attendance status" },
+        "checkedIn": { "type": "boolean", "description": "Whether checked in at gate" },
+        "checkedInAt": { "type": "string", "description": "Check-in timestamp" }
+      },
+      "required": ["eventId", "studentId", "studentUid", "attendanceStatus"]
+    },
+    "Attendance": {
+      "title": "Attendance",
+      "description": "Gate attendance check-in audit log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Attendance record ID" },
+        "eventId": { "type": "string", "description": "Event ID" },
+        "registrationId": { "type": "string", "description": "Registration pass ID" },
+        "studentId": { "type": "string", "description": "Student roll number" },
+        "studentName": { "type": "string", "description": "Student name" },
+        "checkedInBy": { "type": "string", "description": "Scanner / Coordinator UID" },
+        "checkedInAt": { "type": "string", "description": "Server timestamp of entry" },
+        "method": { "type": "string", "enum": ["qr_scanner", "manual_roll"], "description": "Verification method" }
+      },
+      "required": ["eventId", "registrationId", "studentId", "checkedInAt"]
+    },
+    "EventApproval": {
+      "title": "EventApproval",
+      "description": "Administrative review and signoff action log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Approval record ID" },
+        "eventId": { "type": "string", "description": "Target event ID" },
+        "reviewerUid": { "type": "string", "description": "Reviewer UID" },
+        "reviewerName": { "type": "string", "description": "Reviewer name" },
+        "reviewerRole": { "type": "string", "enum": ["faculty", "admin"], "description": "Role of reviewer" },
+        "decision": { "type": "string", "enum": ["approved", "rejected", "in_review", "pending"], "description": "Decision outcome" },
+        "comments": { "type": "string", "description": "Remarks or rejection rationale" },
+        "reviewedAt": { "type": "string", "description": "Review timestamp" }
+      },
+      "required": ["eventId", "reviewerUid", "decision", "reviewedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification and alert dispatch.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Notification ID" },
+        "recipientUid": { "type": "string", "description": "Recipient Auth UID or 'all'" },
+        "title": { "type": "string", "description": "Notification header" },
+        "message": { "type": "string", "description": "Notification text" },
+        "timestamp": { "type": "string", "description": "Dispatch timestamp" },
+        "type": { "type": "string", "enum": ["approval", "conflict", "info", "alert"], "description": "Category" },
+        "read": { "type": "boolean", "description": "Read status" },
+        "eventId": { "type": "string", "description": "Related event ID" }
+      },
+      "required": ["title", "message", "type", "read"]
+    },
+    "AIPlan": {
+      "title": "AIPlan",
+      "description": "Structured 12-part AI event blueprint generated via Gemini and edited/saved by organizers.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "prompt": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "objectives": { "type": "array" },
+        "targetParticipants": { "type": "string" },
+        "expectedParticipants": { "type": "number" },
+        "duration": { "type": "string" },
+        "venueRequirements": { "type": "string" },
+        "requiredResources": { "type": "array" },
+        "activitiesAndCompetitions": { "type": "array" },
+        "organizingCommittee": { "type": "array" },
+        "volunteerRequirements": { "type": "array" },
+        "riskManagement": { "type": "array" },
+        "estimatedBudgetInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "saved", "published"] },
+        "publishedEventId": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "title", "category", "description", "status", "createdBy"]
+    },
+    "EventSchedule": {
+      "title": "EventSchedule",
+      "description": "Conflict-validated multi-session event schedule.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "eventId": { "type": "string" },
+        "eventTitle": { "type": "string" },
+        "date": { "type": "string" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "participants": { "type": "number" },
+        "sessions": { "type": "array" },
+        "conflictFreeVerified": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "eventTitle", "date", "startTime", "endTime", "sessions", "conflictFreeVerified"]
+    },
+    "Budget": {
+      "title": "Budget",
+      "description": "9-category itemized event budget plan with programmatic totals and cap validation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "eventId": { "type": "string" },
+        "eventTitle": { "type": "string" },
+        "category": { "type": "string" },
+        "durationHours": { "type": "number" },
+        "expectedParticipants": { "type": "number" },
+        "totalBudgetLimit": { "type": "number" },
+        "totalAllocated": { "type": "number" },
+        "remainingBudget": { "type": "number" },
+        "utilizationPercentage": { "type": "number" },
+        "withinBudget": { "type": "boolean" },
+        "items": { "type": "array" },
+        "recommendations": { "type": "array" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "eventTitle", "totalBudgetLimit", "totalAllocated", "items"]
+    },
+    "VolunteerPlan": {
+      "title": "VolunteerPlan",
+      "description": "Organizer-approved 7-team volunteer allocation roster.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "eventId": { "type": "string" },
+        "eventTitle": { "type": "string" },
+        "expectedParticipants": { "type": "number" },
+        "totalVolunteersRequired": { "type": "number" },
+        "teams": { "type": "array" },
+        "approvalStatus": { "type": "string", "enum": ["ai_proposed", "organizer_reviewed", "approved"] },
+        "approvedBy": { "type": "string" },
+        "approvedAt": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "eventTitle", "teams", "approvalStatus"]
+    },
+    "Feedback": {
+      "title": "Feedback",
+      "description": "Post-event student feedback entry (student PII stripped).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "eventId": { "type": "string" },
+        "eventTitle": { "type": "string" },
+        "studentUid": { "type": "string" },
+        "studentDepartment": { "type": "string" },
+        "rating": { "type": "number" },
+        "organizationRating": { "type": "number" },
+        "venueRating": { "type": "number" },
+        "comment": { "type": "string" },
+        "highlights": { "type": "string" },
+        "issuesFaced": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "eventId", "eventTitle", "rating", "comment", "createdAt"]
+    },
+    "FeedbackAnalysis": {
+      "title": "FeedbackAnalysis",
+      "description": "Anonymized Gemini sentiment and improvement analysis summary for organizers.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "eventId": { "type": "string" },
+        "eventTitle": { "type": "string" },
+        "totalResponses": { "type": "number" },
+        "averageRating": { "type": "number" },
+        "sentimentDistribution": { "type": "object" },
+        "positiveHighlights": { "type": "array" },
+        "negativeHighlights": { "type": "array" },
+        "commonComplaints": { "type": "array" },
+        "organizationIssues": { "type": "array" },
+        "improvementSuggestions": { "type": "array" },
+        "executiveSummary": { "type": "string" },
+        "analyzedAt": { "type": "string" }
+      },
+      "required": ["id", "eventId", "totalResponses", "sentimentDistribution", "analyzedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "University user accounts with role designations."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/Event" },
+      "description": "Official campus event requisitions and scheduled activities."
+    },
+    "/venues/{venueId}": {
+      "schema": { "$ref": "#/entities/Venue" },
+      "description": "Campus halls, auditoriums, and facilities."
+    },
+    "/registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/Registration" },
+      "description": "Student registrations and issued digital pass tickets."
+    },
+    "/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/Attendance" },
+      "description": "Verified gate entry logs."
+    },
+    "/event_approvals/{approvalId}": {
+      "schema": { "$ref": "#/entities/EventApproval" },
+      "description": "Administrative approval and signoff audit logs."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Real-time institutional notifications and alerts."
+    },
+    "/ai_plans/{planId}": {
+      "schema": { "$ref": "#/entities/AIPlan" },
+      "description": "Saved 12-section AI event blueprints."
+    },
+    "/event_schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/EventSchedule" },
+      "description": "Overlap-verified multi-session event timetables."
+    },
+    "/budgets/{budgetId}": {
+      "schema": { "$ref": "#/entities/Budget" },
+      "description": "Itemized 9-category event budgets."
+    },
+    "/volunteers/{volunteerPlanId}": {
+      "schema": { "$ref": "#/entities/VolunteerPlan" },
+      "description": "Organizer-approved 7-team volunteer allocations."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/Feedback" },
+      "description": "Student post-event feedback submissions."
+    },
+    "/feedback_analyses/{analysisId}": {
+      "schema": { "$ref": "#/entities/FeedbackAnalysis" },
+      "description": "Anonymized AI sentiment and improvement reports."
+    }
+  }
+}
